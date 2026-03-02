@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+        }
+
+        .container {
+            width: 400px;
+            margin: 40px auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 8px;
+            margin-bottom: 10px;
+            background-color: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: green;
+        }
+
+        .delete-btn {
+            background-color: red;
+            padding: 5px 10px;
+        }
+
+        .delete-btn:hover {
+            background-color: darkred;
+        }
+
+        .edit-btn {
+            background-color: orange;
+            padding: 5px 10px;
+        }
+
+        .item {
+            background-color: #eeeeee;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .btn-group {
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Contact Form</h2>
+
+    <input type="text" id="name" placeholder="Name">
+    <input type="email" id="email" placeholder="Email">
+    <input type="number" id="phone" placeholder="Phone">
+
+    <button onclick="addOrUpdateContact()" id="submitBtn">Add Contact</button>
+
+    <h3>Search</h3>
+    <input type="text" id="searchInput" placeholder="Search by name or email" onkeyup="searchContact()">
+
+    <h3>Contacts</h3>
+    <div id="list"></div>
+</div>
+
+<script>
+let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+let editIndex = -1;
+window.onload = function() {
+    showContacts();
+};
+
+function saveToLocalStorage() {
+    localStorage.setItem("contacts", JSON.stringify(contacts));
+}
+
+function addOrUpdateContact() {
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+
+    if (name === "" || email === "" || phone === "") {
+        alert("Fill all fields");
+        return;
+    }
+
+    if (editIndex === -1) {
+        contacts.push({ name, email, phone });
+    } else {
+        contacts[editIndex] = { name, email, phone };
+        editIndex = -1;
+        document.getElementById("submitBtn").innerText = "Add Contact";
+    }
+
+    saveToLocalStorage();
+    clearFields();
+    showContacts();
+}
+
+function showContacts(data = contacts) {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    data.forEach((c) => {
+        let index = contacts.indexOf(c);
+
+        list.innerHTML += `
+            <div class="item">
+                <strong>Name:</strong> ${c.name}<br>
+                <strong>Email:</strong> ${c.email}<br>
+                <strong>Phone:</strong> ${c.phone}
+                <div class="btn-group">
+                    <button class="edit-btn" onclick="editContact(${index})">Edit</button>
+                    <button class="delete-btn" onclick="deleteContact(${index})">Delete</button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function deleteContact(index) {
+    contacts.splice(index, 1);
+    saveToLocalStorage();
+    showContacts();
+}
+
+function editContact(index) {
+    let contact = contacts[index];
+
+    document.getElementById("name").value = contact.name;
+    document.getElementById("email").value = contact.email;
+    document.getElementById("phone").value = contact.phone;
+
+    editIndex = index;
+    document.getElementById("submitBtn").innerText = "Update Contact";
+}
+
+function searchContact() {
+    let keyword = document.getElementById("searchInput").value.toLowerCase();
+
+    let filtered = contacts.filter(c =>
+        c.name.toLowerCase().includes(keyword) ||
+        c.email.toLowerCase().includes(keyword)
+    );
+
+    showContacts(filtered);
+}
+
+function clearFields() {
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("phone").value = "";
+}
+</script>
+
+</body>
+</html>
